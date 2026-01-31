@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Sevgililer Günü 💛</title>
+<style>
+body {
+  margin: 0;
+  background: #FFD700; /* Sarı arka plan */
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.card {
+  background: rgba(255,255,255,0.1); /* Hafif saydam kutu */
+  padding: 30px 40px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 400px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.2);
+  z-index: 10;
+  position: relative;
+}
+
+h1 {
+  font-size: 1.5em;
+  margin-bottom: 20px;
+  word-wrap: break-word;
+}
+
+button {
+  font-size: 1em;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  transition: transform 0.2s, background 0.3s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  background: rgba(255,255,255,0.4);
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: -1;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1 id="text">Seni seviyorum ama neden?</h1>
+  <button id="btn">Dokun</button>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+// Yazılar
+var texts = [
+  "Güzelliğinden dolayı mı?",
+  "Gözlerin?",
+  "Saçların?",
+  "Fiziğin?",
+  "İlgin?",
+  "Seni neden sevdiğimi söyleyemem. Seni sevdiğimi de söylemem. Ama sana sevdalandığıma eminim. Çünkü sinirlensen de, sinir etsen de, mutlu etsen de, kavga etsek de… Her durumda ve her anlamda yanında olmak, seninle daha iyi olmak istiyorum. Seni çok seviyorum. Sevgililer günümüz kutlu olsun 💛 Ve son bir sürprizim var sevgilim…"
+];
+
+var index = 0;
+var textEl = document.getElementById("text");
+var btn = document.getElementById("btn");
+
+var canvas = document.getElementById("canvas");
+var ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+// Particles
+var particles = []; // Havai fişek ve laleler ayrı olacak
+var fireworks = [];
+var tulips = [];
+
+// Lale partikülleri
+for(var i=0;i<50;i++){
+  tulips.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*-canvas.height,
+    size: 10 + Math.random()*5,
+    speed: 1 + Math.random()*2
+  });
+}
+
+// Lale çizme fonksiyonu (basit kırmızı üçgen)
+function drawTulip(x,y,size){
+  ctx.fillStyle = 'red';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x-size/2, y+size);
+  ctx.lineTo(x+size/2, y+size);
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Havai fişek explode
+function explodeFirework(){
+  for(var i=0;i<100;i++){
+    fireworks.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height/2,
+      vx: (Math.random()-0.5)*6,
+      vy: (Math.random()-0.5)*6,
+      life: 60,
+      color: `hsl(${Math.random()*360},100%,70%)`
+    });
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Lale hareketi
+  for(var i=0;i<tulips.length;i++){
+    var t = tulips[i];
+    t.y += t.speed;
+    if(t.y > canvas.height){
+      t.y = -10;
+      t.x = Math.random()*canvas.width;
+    }
+    drawTulip(t.x,t.y,t.size);
+  }
+
+  // Havai fişek
+  for(var i=0;i<fireworks.length;i++){
+    var p = fireworks[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,2.5,0,Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  }
+  fireworks = fireworks.filter(f=>f.life>0);
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+// Buton tıklama
+btn.onclick = function(){
+  if(index < texts.length){
+    textEl.innerText = texts[index];
+    index++;
+  } else {
+    btn.style.display = 'none';
+    // Havai fişek başlat
+    var fireInterval = setInterval(explodeFirework, 300);
+    setTimeout(function(){
+      clearInterval(fireInterval);
+      textEl.innerText = "Kameranı aç ve balkona çık sevgilim 🎆💛";
+    },4000);
+  }
+};
+</script>
+
+</body>
+</html>
